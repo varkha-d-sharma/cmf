@@ -1,11 +1,18 @@
 # CMF JupyterLab and Notebook extension
 
 This project provides a prebuilt JupyterLab extension for **JupyterLab 4** and
-**Jupyter Notebook 7**. The same wheel works with both interfaces; you do not
-need to build a separate wheel for each one. The extension adds eleven CMF
-buttons to the notebook toolbar. Each button inserts a Python code template in
+**Jupyter Notebook 7**. 
+
+The same wheel works with both interfaces; you do not
+need to build a separate wheel for each one.
+
+The extension adds CMF
+buttons to the notebook toolbar. 
+
+Each button inserts a Python code template in
 a new selected cell; it does **not** run the code.
-Review the templates and replace example paths, names, and other values before
+
+**Note:** Review the templates and replace example paths, names, and other values before
 running them.
 
 | Button | What it adds |
@@ -100,8 +107,10 @@ Follow this section on the **development machine**, where you have the CMF
 source code. A wheel is a Python installation file ending in `.whl`. It
 contains the compiled extension that JupyterLab and Notebook can load.
 
-The commands below are for Linux. Run them in a terminal, not in a notebook
-cell. Stop if a command reports an error; later steps depend on earlier ones.
+- The commands below are for Linux. 
+- Run them in a terminal, not in a notebook
+cell. 
+- Stop if a command reports an error; later steps depend on earlier ones.
 
 ### Step 1: Open the extension directory
 
@@ -120,43 +129,27 @@ ls package.json pyproject.toml src/index.ts
 All three paths should appear. Use this same directory for the remaining build
 commands.
 
-### Step 2: Prepare the development environment
+### Step 2: Prepare the development environment (Create a wheel for plugin installation)
 
-You need Python 3.9 through 3.11, Node.js 18 or later, and a Python virtual
-environment. Python 3.10 is a suitable choice. A virtual environment keeps this
+- You need Python **3.10** or **3.11**, **Node.js 18** or later, and a Python virtual
+environment.
+- Python 3.10 is a suitable choice.
+- A virtual environment keeps this
 project's Python packages separate from other projects.
 
 Node.js must be installed separately on the build machine; installing
-JupyterLab does not install it. Check whether it is already available:
+JupyterLab does not install it. 
+
+Check whether it is already available:
 
 ```bash
 node --version
 ```
 
-If it is missing, one Linux option is to install Node.js 22 using
-[nvm](https://github.com/nvm-sh/nvm), a Node.js version manager. Check your
-organization's software-installation policy first. These commands download
-and run the nvm installer; it may update your shell profile. They do not
-require `sudo`.
+If it is missing, install Node.js 22 using
+[nvm](https://github.com/nvm-sh/nvm), a Node.js version manager. 
 
-```bash
-nvm_installer="$(mktemp)"
-curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh -o "$nvm_installer"
-bash "$nvm_installer"
-rm "$nvm_installer"
-export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
-source "$NVM_DIR/nvm.sh"
-nvm install 22
-node --version
-```
-
-In a new terminal, nvm should load from your shell profile. If `nvm` is not
-found, run the `export` and `source` commands above again. If your system uses
-a different approved installation method, use that instead or ask your
-administrator. Node.js is needed to build the frontend, but not to install
-the completed wheel.
-
-Activate an existing environment, or create one as follows. Only run the
+Activate an existing python virtual environment, or create one as follows. Only run the
 creation command if `.venv` does not already exist. These commands require
 Python 3.10 to be installed as `python3.10`:
 
@@ -178,11 +171,14 @@ python -m pip install "jupyterlab==4.2.4" build
 jlpm --version
 ```
 
-JupyterLab provides `jlpm`, which uses Node.js to install and build the
-extension's frontend dependencies. `build` creates the wheel. Notebook 7 is
+(add the output which user should expect)
+- JupyterLab provides `jlpm`, which uses Node.js to install and build the
+extension's frontend dependencies.
+- `build` creates the wheel.
+- Notebook 7 is
 not needed merely to build the wheel; install it in the environment where you
 want to test or use the Notebook interface. You can install both interfaces
-in the development environment if you want to test both there.
+in the development environment if you want to test both there. (check this statement)
 
 ### Step 3: Install frontend dependencies
 
@@ -201,9 +197,10 @@ jlpm install
 ```
 
 This downloads the JavaScript packages listed in `package.json` into
-`node_modules/`. If `jlpm` is not found, check that the development
-environment is activated and JupyterLab was installed in it. Peer-dependency
-warnings should be reviewed; an installation failure must be fixed before
+`node_modules/`. 
+- If `jlpm` is not found, check that the python virtual
+environment is activated and JupyterLab was installed in it.
+- Peer-dependency warnings should be reviewed; an installation failure must be fixed before
 continuing.
 
 ### Step 4: Build the frontend and wheel
