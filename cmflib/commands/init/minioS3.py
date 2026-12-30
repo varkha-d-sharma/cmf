@@ -27,15 +27,22 @@ from cmflib.dvc_wrapper import (
     dvc_quiet_init,
     dvc_add_remote_repo,
     dvc_add_attribute,
+    dvc_add_secret_attribute,
     git_modify_remote_url,
+    check_git_config,
+    git_add_or_modify_remote_url,
 )
 from cmflib.utils.cmf_config import CmfConfig
 from cmflib.utils.helper_functions import is_git_repo
-from cmflib.cmf_exception_handling import Neo4jArgumentNotProvided, CmfInitComplete, CmfInitFailed
+from cmflib.cmf_exception_handling import Neo4jArgumentNotProvided, CmfInitComplete, CmfInitFailed, GitConfigNotSet
 from cmflib.cmf_exception_handling import MissingArgument, DuplicateArgumentNotAllowed
 
 class CmdInitMinioS3(CmdBase):
     def run(self, live):
+        # Validate git configuration before proceeding
+        if not check_git_config():
+            raise GitConfigNotSet(missing_configs=["user.name", "user.email"])
+        
         # User can provide different name for cmf configuration file using CONFIG_FILE environment variable.
         # If CONFIG_FILE is not provided, default file name is .cmfconfig
         cmf_config = os.environ.get("CONFIG_FILE", ".cmfconfig")
@@ -90,7 +97,7 @@ class CmdInitMinioS3(CmdBase):
             git_add_remote(self.args.git_remote_url[0])
             print("git init complete.")
         else:
-            git_modify_remote_url(self.args.git_remote_url[0])
+            git_add_or_modify_remote_url(self.args.git_remote_url[0])
             print("git init complete.")
 
 
@@ -102,8 +109,8 @@ class CmdInitMinioS3(CmdBase):
             raise CmfInitFailed
         print(output)
         dvc_add_attribute(repo_type, "endpointurl", self.args.endpoint_url[0])
-        dvc_add_attribute(repo_type, "access_key_id", self.args.access_key_id[0])
-        dvc_add_attribute(repo_type, "secret_access_key", self.args.secret_key[0])
+        dvc_add_secret_attribute(repo_type, "access_key_id", self.args.access_key_id[0])
+        dvc_add_secret_attribute(repo_type, "secret_access_key", self.args.secret_key[0])
         status = CmfInitComplete()
         return status
 

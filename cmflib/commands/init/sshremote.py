@@ -29,13 +29,20 @@ from cmflib.dvc_wrapper import (
     dvc_quiet_init,
     dvc_add_remote_repo,
     dvc_add_attribute,
+    dvc_add_secret_attribute,
+    check_git_config,
+    git_add_or_modify_remote_url,
 )
 from cmflib.utils.cmf_config import CmfConfig
 from cmflib.utils.helper_functions import is_git_repo
-from cmflib.cmf_exception_handling import Neo4jArgumentNotProvided, CmfInitComplete, CmfInitFailed, DuplicateArgumentNotAllowed, MissingArgument
+from cmflib.cmf_exception_handling import Neo4jArgumentNotProvided, CmfInitComplete, CmfInitFailed, DuplicateArgumentNotAllowed, MissingArgument, GitConfigNotSet
 
 class CmdInitSSHRemote(CmdBase):
     def run(self, live):
+        # Validate git configuration before proceeding
+        if not check_git_config():
+            raise GitConfigNotSet(missing_configs=["user.name", "user.email"])
+        
         # User can provide different name for cmf configuration file using CONFIG_FILE environment variable.
         # If CONFIG_FILE is not provided, default file name is .cmfconfig
         cmf_config = os.environ.get("CONFIG_FILE", ".cmfconfig")
@@ -88,6 +95,9 @@ class CmdInitSSHRemote(CmdBase):
             git_initial_commit()
             git_add_remote(self.args.git_remote_url[0])
             print("git init complete.")
+        else:
+            git_add_or_modify_remote_url(self.args.git_remote_url[0])
+            print("git init complete.")
 
         print("Starting cmf init.")
         repo_type = "ssh-storage"
@@ -99,7 +109,7 @@ class CmdInitSSHRemote(CmdBase):
         dvc_add_attribute(repo_type, "user", self.args.user[0])
         # Encode the password in base64 before storing so it is not saved as plaintext.
         encrypted_password = base64.b64encode(self.args.password[0].encode("utf-8")).decode("utf-8")
-        dvc_add_attribute(repo_type, "password", encrypted_password)
+        dvc_add_secret_attribute(repo_type, "password", encrypted_password)
         dvc_add_attribute(repo_type, "port", self.args.port[0])
         status = CmfInitComplete()
         return status
